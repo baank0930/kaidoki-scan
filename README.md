@@ -47,6 +47,8 @@ kaidoki/
   tickers.py            # 銘柄リスト（tickers.csv）の読み書き
   engine.py             # 価格取得・Senti近似・条件判定・財務チェック
   charts.py             # ミニチャートPNG生成・単体HTMLビルド
+  fonts/
+    IPAexGothic.ttf     # 日本語フォント（チャート用、同梱）
 tickers.csv             # 銘柄リスト（米国株・ETF 149 + 日本株 28 = 177件）
 runs/                   # 実行履歴・ミニチャート集の出力先
 ```

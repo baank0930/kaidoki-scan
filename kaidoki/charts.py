@@ -16,10 +16,24 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import japanize_matplotlib  # noqa: E402,F401  (日本語フォント設定)
 import pandas as pd  # noqa: E402
 
 from .engine import find_cross_ups
+
+# ---------------------------------------------------------------------------
+# 日本語フォント（IPAexGothic を同梱し、font_manager に登録する）
+# ※ japanize-matplotlib は Python 3.12+ で distutils が削除され使えないため、
+#   フォントファイルをリポジトリに同梱して直接登録する方式にしている。
+# ---------------------------------------------------------------------------
+from pathlib import Path  # noqa: E402
+
+_FONT_PATH = Path(__file__).resolve().parent / "fonts" / "IPAexGothic.ttf"
+if _FONT_PATH.exists():
+    from matplotlib import font_manager
+
+    font_manager.fontManager.addfont(str(_FONT_PATH))
+    plt.rcParams["font.family"] = "IPAexGothic"
+plt.rcParams["axes.unicode_minus"] = False
 
 BG = "#0b1622"
 FG = "#e6edf3"
