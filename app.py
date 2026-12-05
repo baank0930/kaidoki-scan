@@ -80,7 +80,7 @@ def rows_for(records: list[dict], names: dict[str, str]) -> pd.DataFrame:
             "株価": round(r["price"], 2),
             "直近5日最小": round(r["min_senti_recent"], 2),
             "直近上抜け日": r["last_cross"].date().isoformat() if r.get("last_cross") is not None else "",
-            "moomoo": charts.moomoo_url(r["ticker"]),
+            "Yahoo": charts.quote_url(r["ticker"]),
         })
     return pd.DataFrame(rows)
 
@@ -252,7 +252,12 @@ with tab_scan:
                                     ("cond3", "条件3（絞り込み済み）")):
                     with st.expander(f"{label}: {len(result[key][cond])}件", expanded=(cond == "cond3")):
                         df = rows_for(result[key][cond], names)
-                        st.dataframe(df, use_container_width=True, hide_index=True)
+                        st.dataframe(
+                            df, use_container_width=True, hide_index=True,
+                            column_config={
+                                "Yahoo": st.column_config.LinkColumn("Yahoo Finance", display_text="開く"),
+                            } if not df.empty else None,
+                        )
 
         st.divider()
         with st.expander(f"除外理由（条件2→3）: {len(result['A']['excluded']) + len(result['B']['excluded'])}件"):
@@ -327,7 +332,7 @@ with tab_chart:
                 "run_at": result["run_at"],
                 "data_date": result["data_date"],
                 "total": result["total"],
-                "note": "Senti は RSI(14) による近似です。銘柄名クリックで moomoo の銘柄ページへ。",
+                "note": "Senti は RSI(14) による近似です。銘柄名クリックで Yahoo Finance の銘柄ページへ。",
             })
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             out_path = RUNS_DIR / f"minichart_{stamp}.html"
@@ -359,6 +364,67 @@ with tab_chart:
                 shown += 1
                 if shown >= 3:
                     break
+
+        st.divider()
+        st.subheader("🔎 個別銘柄の詳細確認（yfinance・外部サイト不要）")
+        st.caption("選択した銘柄のチャートと財務指標を yfinance から取得し、アプリ内で直接確認できます。")
+        hit_tickers = list(dict.fromkeys(
+            r["ticker"] for r in (result["A"]["cond1"] + result["B"]["cond1"])
+        ))
+        all_avail = [t for t in tickers_df["ticker"].tolist() if t in result["prices"]]
+        ordered_choices = hit_tickers + [t for t in all_avail if t not in set(hit_tickers)]
+        if ordered_choices:
+            sel_t = st.selectbox(
+                "銘柄を選択（条件1ヒット銘柄が先頭に並びます）",
+                ordered_choices,
+                format_func=lambda t: f"{t}  {result['names'].get(t, '')}".strip(),
+            )
+            s_close = result["prices"][sel_t]
+            s_senti = engine.compute_senti(s_close)
+            info_one = get_infos((sel_t,)).get(sel_t, {})
+            disp_name = (
+                result["names"].get(sel_t)
+                or info_one.get("longName")
+                or info_one.get("shortName")
+                or ""
+            )
+            col_ch, col_info = st.columns([3, 2])
+            with col_ch:
+                png_one = charts.make_chart_png(
+                    sel_t, disp_name, s_close, s_senti,
+                    settings["thr_a"], settings["thr_b"],
+                )
+                st.image(png_one, use_container_width=True)
+            with col_info:
+                st.markdown(f"**{sel_t}** {disp_name}")
+                st.markdown(f"[Yahoo Finance で開く ↗]({charts.quote_url(sel_t)})")
+                cr = info_one.get("currentRatio")
+                roe = info_one.get("returnOnEquity")
+                fcf = info_one.get("freeCashflow")
+                pe = info_one.get("trailingPE")
+                pbr = info_one.get("priceToBook")
+                dy = info_one.get("dividendYield")
+                hi52 = info_one.get("fiftyTwoWeekHigh")
+                lo52 = info_one.get("fiftyTwoWeekLow")
+                qtype = info_one.get("quoteType") or "-"
+                ma200_v = float(s_close.rolling(200).mean().iloc[-1]) if len(s_close) >= 200 else None
+                ma1000_v = float(s_close.rolling(1000).mean().iloc[-1]) if len(s_close) >= 1000 else None
+                detail_rows = [
+                    ("種別", qtype),
+                    ("最新株価", f"{float(s_close.iloc[-1]):,.2f}"),
+                    ("最新Senti (RSI14)", f"{float(s_senti.iloc[-1]):.2f}"),
+                    ("MA200 / MA1000", f"{ma200_v:,.2f} / {ma1000_v:,.2f}" if (ma200_v and ma1000_v) else "-"),
+                    ("52週レンジ", f"{lo52:,.2f} 〜 {hi52:,.2f}" if (lo52 and hi52) else "-"),
+                    ("PER / PBR", f"{pe:.1f}倍 / {pbr:.2f}倍" if (pe and pbr) else (f"{pe:.1f}倍 / -" if pe else "-")),
+                    ("配当利回り", f"{dy * 100:.2f}%" if dy is not None and dy < 1 else (f"{dy:.2f}%" if dy is not None else "-")),
+                    ("流動比率", f"{cr:.2f}" if cr is not None else "-（ETFまたはデータなし）"),
+                    ("ROE", f"{roe * 100:.1f}%" if roe is not None else "-"),
+                    ("FCF", f"{fcf / 1e8:,.1f} 億（通貨単位）" if fcf is not None else "-"),
+                ]
+                st.dataframe(
+                    pd.DataFrame(detail_rows, columns=["項目", "値"]),
+                    use_container_width=True, hide_index=True,
+                )
 
 # ============================ 銘柄リスト ============================
 with tab_tickers:

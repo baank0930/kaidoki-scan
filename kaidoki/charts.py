@@ -40,11 +40,11 @@ FG = "#e6edf3"
 GRID = "#2a3b4d"
 
 
-def moomoo_url(ticker: str) -> str:
-    """moomoo の銘柄ページURL。"""
+def quote_url(ticker: str) -> str:
+    """Yahoo Finance の銘柄ページURL（yfinance のデータ元）。"""
     if ticker.endswith(".T"):
-        return f"https://www.moomoo.com/jp/stock/{ticker[:-2]}-JP"
-    return f"https://www.moomoo.com/stock/{ticker.replace('.', '-')}-US"
+        return f"https://finance.yahoo.com/quote/{ticker}"
+    return f"https://finance.yahoo.com/quote/{ticker.replace('.', '-')}"
 
 
 def make_chart_png(
@@ -114,7 +114,7 @@ def make_chart_png(
 
 
 def _card_html(ticker: str, name: str, senti: float, img_b64: str) -> str:
-    url = moomoo_url(ticker)
+    url = quote_url(ticker)
     name_html = f'<div class="nm">{name}</div>' if name else ""
     return (
         f'<div class="card">'

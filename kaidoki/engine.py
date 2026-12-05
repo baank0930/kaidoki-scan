@@ -198,7 +198,7 @@ def fetch_info(tickers: list[str], workers: int = 8) -> dict[str, dict]:
 
     def one(t: str) -> tuple[str, dict]:
         try:
-            info = yf.Ticker(t).info or {}
+            info = yf.Ticker(_normalize(t)).info or {}
         except Exception:
             info = {}
         return t, info
