@@ -2,107 +2,64 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>かいどきスキャン プロジェクト配置図</title>
+<title>かいどきスキャン 配置図（簡素化版）</title>
 <style>
-  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #0b1622; color: #e6edf3; margin: 0; padding: 32px; }
-  h1 { font-size: 24px; border-bottom: 2px solid #38bdf8; padding-bottom: 8px; }
-  h2 { font-size: 18px; margin-top: 40px; color: #7dd3fc; }
-  .wrap { max-width: 980px; margin: 0 auto; }
-  .tree { background: #10202f; border: 1px solid #2a3b4d; border-radius: 8px; padding: 20px 24px; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.75; white-space: pre; overflow-x: auto; }
-  .tree .f { color: #7dd3fc; font-weight: bold; }
-  .tree .d { color: #fbbf24; font-weight: bold; }
-  .tree .c { color: #9fb3c8; }
-  .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin-top: 12px; }
-  .box { background: #10202f; border: 1px solid #2a3b4d; border-radius: 8px; padding: 12px 16px; flex: 1 1 200px; }
-  .box b { color: #7dd3fc; }
-  .box .sub { color: #9fb3c8; font-size: 12px; margin-top: 4px; line-height: 1.6; }
-  .arrow { align-self: center; color: #38bdf8; font-size: 22px; font-weight: bold; }
-  .outputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
-  .out { background: #0f2a1d; border: 1px solid #166534; border-radius: 8px; padding: 12px 16px; }
-  .out b { color: #86efac; }
-  .out .sub { color: #9fb3c8; font-size: 12px; margin-top: 4px; line-height: 1.6; }
-  ol.steps { line-height: 2; font-size: 14px; }
-  ol.steps code { background: #10202f; padding: 2px 8px; border-radius: 4px; color: #fbbf24; }
-  .note { background: #2a1f0b; border: 1px solid #92400e; border-radius: 8px; padding: 12px 16px; font-size: 13px; line-height: 1.8; margin-top: 16px; }
-  .note b { color: #fbbf24; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
-  th, td { border: 1px solid #2a3b4d; padding: 8px 12px; text-align: left; }
-  th { background: #10202f; color: #7dd3fc; }
-  td code { color: #fbbf24; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; background: #0b1622; color: #e6edf3; margin: 0; padding: 32px; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; border-bottom: 2px solid #38bdf8; padding-bottom: 8px; }
+  h2 { font-size: 17px; margin-top: 32px; color: #7dd3fc; }
+  .tree { background: #112233; border: 1px solid #243b53; border-radius: 8px; padding: 18px 22px; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.8; white-space: pre; overflow-x: auto; }
+  .f { color: #7dd3fc; font-weight: bold; }
+  .d { color: #fbbf24; font-weight: bold; }
+  .c { color: #94a3b8; }
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+  .box { background: #112233; border: 1px solid #243b53; border-radius: 8px; padding: 12px 14px; }
+  .box b { color: #7dd3fc; display: block; margin-bottom: 4px; }
+  .box span { color: #94a3b8; font-size: 12.5px; line-height: 1.6; }
+  ol { line-height: 1.95; font-size: 14px; }
+  code { background: #112233; padding: 2px 7px; border-radius: 4px; color: #fbbf24; }
+  .ok { background: #0f291e; border: 1px solid #166534; border-radius: 8px; padding: 12px 16px; font-size: 13px; line-height: 1.75; margin-top: 16px; }
+  .ok b { color: #86efac; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>📈 かいどきスキャン プロジェクト配置図</h1>
-<p style="color:#9fb3c8">GitHub に一括アップロードするためのフォルダ構成とデータの流れ</p>
+<h1>📈 かいどきスキャン 配置図（ゼロベース簡素化版）</h1>
 
-<h2>1. フォルダ構成（ZIPの中身）</h2>
+<h2>1. GitHub アップロード構成（全7ファイル・約15KB）</h2>
 <div class="tree"><span class="d">kaidoki-scan/</span>
-├── <span class="f">app.py</span>                  <span class="c"># Streamlitアプリ本体（4タブ: スキャン/チャート/銘柄リスト/履歴）</span>
-├── <span class="f">requirements.txt</span>        <span class="c"># 依存パッケージ（streamlit, yfinance, pandas...）</span>
-├── <span class="f">tickers.csv</span>             <span class="c"># 銘柄リスト 177件（画面で編集・保存される）</span>
-├── <span class="f">README.md</span>               <span class="c"># 説明書（ロジック・デプロイ手順）</span>
-├── <span class="f">配置図.html</span>             <span class="c"># この配置図</span>
-├── <span class="f">.gitignore</span>              <span class="c"># Git管理しないファイル（実行結果など）</span>
-├── <span class="d">.streamlit/</span>
-│   └── <span class="f">config.toml</span>         <span class="c"># Streamlitサーバー設定（0.0.0.0:8501）</span>
-├── <span class="d">kaidoki/</span>                <span class="c"># コアパッケージ</span>
-│   ├── <span class="f">__init__.py</span>
-│   ├── <span class="f">tickers.py</span>          <span class="c"># tickers.csv の読み書き</span>
-│   ├── <span class="f">engine.py</span>           <span class="c"># 価格取得・Senti近似・条件1/2/3判定・財務チェック</span>
-│   ├── <span class="f">charts.py</span>           <span class="c"># ミニチャートPNG・単体HTML生成</span>
-│   └── <span class="d">fonts/</span>
-│       └── <span class="f">IPAexGothic.ttf</span> <span class="c"># 日本語フォント（チャート用、同梱）</span>
-└── <span class="d">runs/</span>                   <span class="c"># 実行履歴・ミニチャート集の出力先</span>
-    └── <span class="f">.gitkeep</span>            <span class="c"># 空フォルダをGitに残すためのプレースホルダ</span></div>
+├── <span class="f">app.py</span>               <span class="c"># Streamlit 1画面UI（スキャン・最終候補＆監視チャート・銘柄編集）</span>
+├── <span class="f">scanner.py</span>           <span class="c"># コア処理一式（yfinance取得・RSI12計算・3段階判定・チャート生成）</span>
+├── <span class="f">tickers.csv</span>          <span class="c"># 対象ティッカー177銘柄（米国株・ETF 149 + 日本株 28）</span>
+├── <span class="f">requirements.txt</span>     <span class="c"># 依存5パッケージのみ（フォント同梱不要・Python 3.14対応）</span>
+├── <span class="f">README.md</span>            <span class="c"># 設計思想・判定ルール・使い方</span>
+├── <span class="f">配置図.html</span>          <span class="c"># このファイル</span>
+├── <span class="f">.gitignore</span>
+└── <span class="d">.streamlit/</span>
+    └── <span class="f">config.toml</span>      <span class="c"># サーバー設定</span></div>
 
-<h2>2. データの流れ</h2>
+<h2>2. 3段階スキャンの流れ（元の設計思想に100%準拠）</h2>
 <div class="flow">
-  <div class="box"><b>tickers.csv</b><div class="sub">銘柄リスト（177件）<br>画面で編集・保存</div></div>
-  <div class="arrow">→</div>
-  <div class="box"><b>app.py（Streamlit UI）</b><div class="sub">「スキャンを実行」ボタン<br>サイドバーで閾値・財務基準を設定</div></div>
-  <div class="arrow">→</div>
-  <div class="box"><b>engine.py</b><div class="sub">yfinanceで価格取得 → Senti（RSI14近似）<br>条件1 監視 → 条件2 反発 → 条件3 絞り込み<br>週の流れ＋財務チェック</div></div>
-  <div class="arrow">→</div>
-  <div class="box"><b>charts.py</b><div class="sub">ミニチャートPNG生成<br>（株価+MA200 / Senti+閾値線）</div></div>
-</div>
-<div class="outputs">
-  <div class="out"><b>画面表示</b><div class="sub">条件別テーブル・除外理由・MA1000不足リスト</div></div>
-  <div class="out"><b>Excel 8枚</b><div class="sub">Scan A/B × 条件1/2/3 + 除外理由 + MA1000不足（ダウンロード）</div></div>
-  <div class="out"><b>runs/run_*.json</b><div class="sub">実行履歴（履歴タブで参照）</div></div>
-  <div class="out"><b>runs/minichart_*.html</b><div class="sub">ミニチャート集（単体HTML・Yahoo Financeリンク付き）</div></div>
+  <div class="box"><b>前提フィルタ</b><span>1000営業日以上 かつ<br>終値 ≧ MA1000（長期上昇株）</span></div>
+  <div class="box"><b>① 監視候補</b><span>直近5営業日以内に<br>Senti &lt; 30(A) / 35(B)</span></div>
+  <div class="box"><b>② 反発候補</b><span>直近3営業日以内に閾値を<br>上抜け ＆ 現在 &gt; 閾値</span></div>
+  <div class="box"><b>③ 最終候補</b><span>週足52週MA上向き ＆<br>簡易財務チェック通過</span></div>
 </div>
 
-<h2>3. GitHub への一括アップロード手順</h2>
-<ol class="steps">
-  <li>ZIPを解凍する（<code>kaidoki-scan</code> フォルダができる）</li>
-  <li>GitHub で <b>New repository</b> を作成（名前は例: <code>kaidoki-scan</code>）</li>
-  <li>リポジトリ画面で <b>Add file → Upload files</b> をクリック</li>
-  <li>解凍した <code>kaidoki-scan</code> フォルダの<b>中身</b>（app.py など全ファイル）をドラッグ＆ドロップ<br>
-      <span style="color:#9fb3c8;font-size:12px">※フォルダごとではなく、中身をアップロードしてください</span></li>
-  <li><b>Commit changes</b> をクリックして完了</li>
-  <li><a href="https://share.streamlit.io/" style="color:#7dd3fc">Streamlit Cloud</a> でリポジトリを選択し、Main file を <code>app.py</code> に指定して Deploy</li>
+<div class="ok">
+  <b>簡素化のポイント</b><br>
+  ・サブフォルダ（<code>kaidoki/</code>・<code>fonts/</code>・<code>runs/</code>）や Excel出力・サイドバー設定群を廃止し、<b>1画面＋2ファイル（app.py / scanner.py）</b>に集約しました。<br>
+  ・チャート内の文字を数値軸のみ（元デザイン同一）にしたため、6MBの日本語フォント同梱も不要になり、Python 3.14 でもエラーなく軽快に動作します。<br>
+  ・外部リンク・データ取得はすべて <b>Yahoo Finance（yfinance）</b> に統一（moomoo不要）。
+</div>
+
+<h2>3. GitHub 一括アップロード手順</h2>
+<ol>
+  <li><code>kaidoki-scan.zip</code> を解凍する</li>
+  <li>GitHub のリポジトリで <b>Add file → Upload files</b> を開く（既存ファイルがある場合は上書き、旧 <code>kaidoki/</code> フォルダは不要）</li>
+  <li>解凍した <code>kaidoki-scan</code> フォルダの<b>中身</b>をすべてドラッグ＆ドロップして <b>Commit changes</b></li>
+  <li>Streamlit Cloud で Main file path が <code>app.py</code> になっていれば自動でデプロイ完了</li>
 </ol>
-
-<div class="note">
-  <b>注意点</b><br>
-  ・<code>runs/</code> フォルダの実行結果（履歴JSON・チャートHTML）は .gitignore により Git 管理されません（Streamlit Cloud 上では実行のたびに生成されます）<br>
-  ・銘柄リストは <code>tickers.csv</code> に保存されるため、GitHub 上で変更履歴が残ります<br>
-  ・Senti は RSI(14) による近似です（本来の Senti 指標は有料・計算式非公開）
-</div>
-
-<h2>4. ファイル一覧（役割）</h2>
-<table>
-  <tr><th>ファイル</th><th>役割</th></tr>
-  <tr><td><code>app.py</code></td><td>画面・操作（スキャン実行、結果表示、ダウンロード、銘柄編集、履歴）</td></tr>
-  <tr><td><code>kaidoki/engine.py</code></td><td>スキャン本体（価格取得、Senti近似、条件判定、財務チェック）</td></tr>
-  <tr><td><code>kaidoki/charts.py</code></td><td>ミニチャートPNG生成と単体HTMLビルド</td></tr>
-  <tr><td><code>kaidoki/tickers.py</code></td><td>銘柄リスト（tickers.csv）の読み書き</td></tr>
-  <tr><td><code>tickers.csv</code></td><td>銘柄リスト（米国株・ETF 149 + 日本株 28 = 177件）</td></tr>
-  <tr><td><code>requirements.txt</code></td><td>依存パッケージ一覧（Streamlit Cloud が自動インストール）</td></tr>
-  <tr><td><code>.streamlit/config.toml</code></td><td>サーバー設定（アドレス・ポート）</td></tr>
-  <tr><td><code>runs/</code></td><td>実行履歴・ミニチャート集の出力先（Git管理外）</td></tr>
-</table>
 </div>
 </body>
 </html>
